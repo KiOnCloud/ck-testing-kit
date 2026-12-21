@@ -73,6 +73,8 @@ Phases 3 and 4 can run in parallel; everything else is sequential.
 
 Code planning, code changes in the source repo, PR review, a web dashboard, a background server, mobile and API testing, saving session knowledge, writing the permission configuration of Codex or Antigravity.
 
+**Known gap, deferred by the user on 2026-12-21:** testers who do not use a terminal or an agent chat cannot run the flow alone. A local web console is planned as a separate plan once the core features are stable ([docs/design.md](../../docs/design.md), section 13). This plan adds no interface for testers.
+
 ## Dependencies
 
 - A Backlog MCP server named `backlog`, configured by the user with their own API key. The kit only reads through it.

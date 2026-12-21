@@ -43,7 +43,7 @@ Turn the docs-only repository into a buildable, testable Node.js project with CI
 4. Write `src/cli/main.ts` with a subcommand table and the `version` command reading the version from `package.json` at build time.
 5. Write `.githooks/pre-commit`: when `src/` or `build.mjs` is staged, rebuild `dist/` and add it; run `npm test`; fail the commit on error.
 6. Write `ci.yml`: matrix macOS / Ubuntu / Windows on Node 22; steps `npm ci`, `npm run lint`, `npm test`, `npm run check:dist` (rebuild and fail on a git diff in `dist/`).
-7. Update `docs/design.md`: kit home is `~/.ck-testing` (`CK_TESTING_HOME`), web only, output language per project, per-case data setup, hooks confirmed on Codex and Antigravity with their caveats, Node 22, npm package name `ck-test-kit`, the `initial` command, report output styles with the `style` command and the `--style` flag, and the fifth skill `style`. Move settled items out of "Open decisions" and "Unverified".
+7. Update `docs/design.md`: kit home is `~/.ck-testing` (`CK_TESTING_HOME`), web only, output language per project, per-case data setup, hooks confirmed on Codex and Antigravity with their caveats, Node 22, npm package name `ck-test-kit`, the `initial` command, report output styles with the `style` command and the `--style` flag, and the fifth skill `style`. Keep section 13 (tester console, deferred) as it is. Move settled items out of "Open decisions" and "Unverified".
 8. Update `README.md`: Node 22 requirement.
 
 ## Todo

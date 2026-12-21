@@ -81,4 +81,6 @@ Run the whole flow on a real ticket, fix what it uncovers, then cut `v0.1.0`: gi
 
 ## Next Steps
 
+During the acceptance run, note every step where a tester needed help with the terminal or the agent; these notes are the input for the tester console planned after `0.1` ([docs/design.md](../../docs/design.md), section 13).
+
 After `v0.1.0`: decide with the user whether Windows needs its own install script, whether the Antigravity IDE is supported, and what `1.0.0` requires beyond this acceptance run.

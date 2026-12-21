@@ -21,7 +21,7 @@ Every text the AI writes keeps the terms defined in the glossary unchanged.
 
 ### Out of scope
 
-Code planning, code changes, PR review, a web dashboard, a background server, saving session knowledge.
+Code planning, code changes, PR review, a web dashboard, a background server, saving session knowledge. A local console for testers is planned for after the core features are stable; see section 13.
 
 ### Acceptance criteria
 
@@ -298,3 +298,31 @@ Rules:
 - **Token saving of record and replay.** Cheapest check: take one long feature, record the specs, re-run 3 times after small commits, then compare token use against agent-driven runs.
 - **False positive rate of `term-lint`.** Needs a trial on a few real reports.
 - **Tightness of `repo-guard`.** The hook parses Bash command strings, so a write can hide in a script or behind `xargs`. A stronger guarantee needs OS-level read-only permissions or a dedicated clone.
+
+## 13. Known gap: no interface for testers
+
+Decided 2026-12-21.
+
+**The gap.** The kit is driven from inside an agent session and from a CLI. Most testers are not used to a terminal, to Claude Code, or to reading an agent's replies. As designed, a tester cannot run the flow alone. These steps need a command or a chat today:
+
+| Step | How it works now |
+|---|---|
+| Start `analyze`, `testcase`, `run` | Typing a skill command in the agent |
+| Approve or edit test cases | `cases approve` |
+| Hand back prepared test data | Filling a file, then `cases data-provide` |
+| Read a report | A Markdown file |
+| Read run results | A summary in the chat, a JSON report |
+
+**The decision.** Build a local web console after the core features are stable, as its own plan. It is not part of `0.1`. Until then the kit is run by someone comfortable with the tools, and testers work with the files it produces.
+
+**What the console is expected to do.** A page on `127.0.0.1` where a tester starts each step for a ticket, approves and edits test cases, enters prepared test data, signs in to the test environment, and reads reports and run results. The page queues work; an agent session does it.
+
+**What has to be settled when it is planned.**
+
+- It reverses two items of "Out of scope" (web dashboard, background server), so the scope section changes with it.
+- An agent session must still be running behind the console. How a tester starts and keeps that session is part of the design.
+- Queuing work for the agent differs between Claude Code, Codex and Antigravity.
+- A local server that drives an agent needs protection against requests from other web pages, and must fit `repo-guard`.
+- What testers actually struggle with should come from the acceptance run of `0.1`, not from guesses.
+
+Not estimated. A first guess of 8 to 12 days was given in discussion and has not been researched or reviewed.
