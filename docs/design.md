@@ -42,6 +42,8 @@ ck-testing-kit/
   bin/      CLI: state · term · lint · export
 ```
 
+This internal CLI is what the skills call. The user-facing installer CLI `ck-test-kit` is described in section 10.
+
 Flow: `analyze` → `testcase` → user approves → first `run` → re-run when the code changes. Each step reads the files of the previous one, so work can stop and continue in another session.
 
 ### Data location
@@ -239,15 +241,59 @@ Code on another branch is read with `git show <branch>:<file>`, so the working t
 - **Not enough basis** (expected result of a case, meaning of a column, a glossary cell) → leave it empty or ask; never guess.
 - **Language:** the repository (code, docs, commit messages) is written in English.
 
-## 10. Open decisions
+## 10. Distribution
 
+The kit is an external tool. It installs into an agent's own configuration and is never copied into the repository under test.
+
+### Channels
+
+| Channel | For whom |
+|---|---|
+| npm package with the CLI `ck-test-kit` | The main entry point on every OS; also drives the other channels |
+| Install script | Machines without a global npm setup; installs for `claude`, `codex`, `antigravity` or `all` |
+| Claude Code plugin | Claude Code users who manage tools through the plugin system |
+| Source archive of a release | Reading or changing the kit without git |
+
+### CLI commands
+
+| Command | Behavior |
+|---|---|
+| `init --target claude-plugin` | Installs the kit as a Claude Code plugin |
+| `init --target script all\|claude\|codex\|antigravity` | Runs the script install for one agent, or all three |
+| `update` | Brings every installed target to the latest release of the repository |
+| `doctor` | Checks each part of the installation, lists what is unhealthy and how to fix it |
+| `uninstall --all` | Removes the kit from every target |
+| `uninstall --target claude-plugin\|claude\|codex\|antigravity` | Removes the kit from one target |
+| `version` | Shows the installed version |
+
+Rules:
+
+- `init` records what it installed (target, version, paths) in an install manifest under `<kit-home>`. `update`, `doctor` and `uninstall` work from that manifest and never guess at paths.
+- `uninstall` removes only the files listed in the manifest. The data folder (reports, test cases, glossary, templates) is always kept.
+- `doctor` checks at least: runtime version, each target's files against the manifest, hook registration, the Backlog connection, the Playwright browser, the installed version against the latest release. Each failed check comes with the command or step that fixes it.
+- `claude-plugin` and `claude` are two ways to install for the same agent; `init` refuses to install both at once, since hooks would run twice.
+
+### Releases
+
+- Versions follow semantic versioning. Each version is a git tag `vX.Y.Z` with a GitHub Release; the release provides the source `.zip` and `.tar.gz`.
+- The npm package version, the plugin manifest version and the git tag are always the same number.
+- `0.x` is pre-release; `1.0.0` is the first version that passes the acceptance criteria of section 1 on a real ticket.
+- The first tag is cut when `init` and `doctor` work for at least one target. Nothing is tagged during the design phase.
+
+## 11. Open decisions
+
+- The npm package name. The CLI is `ck-test-kit`, the repository is `ck-testing-kit`; the package can match either.
+- Whether Windows gets its own install script, or uses the npm CLI only.
 - Whether the app under test is web only, or also mobile and API. `run` currently assumes web.
 - Whether test data can be reset between runs. If not, replay needs a data setup step per case.
 - Which language reports and test cases are written in.
 - Whether `checkout`, `switch` and `pull` are blocked outright. Proposal: block them.
 - The location of `<kit-home>` and the name of the environment variable pointing to it.
 
-## 11. Unverified
+## 12. Unverified
+
+- **Hook support on Codex and Antigravity.** `repo-guard` and `term-lint` are designed on Claude Code hooks. Whether the other two agents can run an equivalent check before a tool call has not been looked up. Until it is, the read-only guarantee holds on Claude Code only; on the other agents it is an instruction, not an enforcement.
+- **Install locations for Codex and Antigravity.** The folders and file formats each agent reads skills and instructions from have not been checked against their current documentation.
 
 - **Token saving of record and replay.** Cheapest check: take one long feature, record the specs, re-run 3 times after small commits, then compare token use against agent-driven runs.
 - **False positive rate of `term-lint`.** Needs a trial on a few real reports.
